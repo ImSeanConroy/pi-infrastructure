@@ -1,0 +1,64 @@
+---
+- name: Install Node Exporter on Raspberry Pis
+  hosts: all
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Install Prometheus Node Exporter
+      ansible.builtin.apt:
+        name: prometheus-node-exporter
+        state: present
+
+    - name: Enable and start Node Exporter
+      ansible.builtin.service:
+        name: prometheus-node-exporter
+        enabled: true
+        state: started
+
+- name: Configure Prometheus server
+  hosts: monitoring
+  become: true
+  gather_facts: true
+
+  tasks:
+    - name: Install Prometheus
+      ansible.builtin.apt:
+        name: prometheus
+        state: present
+
+    - name: Configure Prometheus scrape targets
+      ansible.builtin.copy:
+        dest: /etc/prometheus/prometheus.yml
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          global:
+            scrape_interval: 15s
+            evaluation_interval: 15s
+
+          scrape_configs:
+            - job_name: prometheus
+              static_configs:
+                - targets: ["localhost:9090"]
+
+            - job_name: all
+              static_configs:
+                - targets:
+          {% for pi in groups['all'] | default([]) %}
+                    - "{{ hostvars[pi].ansible_host }}:9100"
+          {% endfor %}
+      notify: Restart Prometheus
+
+    - name: Enable and start Prometheus
+      ansible.builtin.service:
+        name: prometheus
+        enabled: true
+        state: started
+
+  handlers:
+    - name: Restart Prometheus
+      ansible.builtin.service:
+        name: prometheus
+        state: restarted

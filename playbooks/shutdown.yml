@@ -1,0 +1,19 @@
+---
+- name: Shutdown Raspberry Pis
+  hosts: all
+  become: true
+  serial: 1
+
+  vars:
+    confirm_shutdown: false
+
+  tasks:
+    - name: Require shutdown confirmation
+      ansible.builtin.assert:
+        that:
+          - confirm_shutdown | bool
+        fail_msg: "Set -e confirm_shutdown=true to authorise shutdown."
+
+    - name: Shutdown device
+      community.general.shutdown:
+        delay: 0

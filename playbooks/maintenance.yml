@@ -1,0 +1,24 @@
+---
+- name: Raspberry Pi maintenance
+  hosts: all
+  become: true
+
+  tasks:
+    - name: Remove unused packages
+      ansible.builtin.apt:
+        autoremove: true
+        purge: true
+
+    - name: Clean package cache
+      ansible.builtin.apt:
+        autoclean: true
+
+    - name: Check disk space
+      ansible.builtin.command:
+        cmd: df -h /
+      register: disk_usage
+      changed_when: false
+
+    - name: Display disk usage
+      ansible.builtin.debug:
+        var: disk_usage.stdout_lines

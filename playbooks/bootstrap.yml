@@ -1,0 +1,17 @@
+---
+- name: Bootstrap Raspberry Pis
+  hosts: all
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Install Python 3
+      ansible.builtin.raw: |
+        if ! command -v python3 >/dev/null 2>&1; then
+          apt-get update
+          apt-get install -y python3
+        fi
+      changed_when: false
+
+    - name: Gather facts
+      ansible.builtin.setup:

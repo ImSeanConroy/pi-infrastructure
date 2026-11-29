@@ -1,0 +1,21 @@
+---
+timezone: Europe/London
+
+common_packages:
+  - curl
+  - wget
+  - git
+  - vim
+  - htop
+  - unzip
+  - ca-certificates
+  - sudo
+  - unattended-upgrades
+
+# Security configuration
+enable_ufw: true
+ssh_port: 22
+
+# Common firewall ports
+ufw_allowed_ports:
+  - 22

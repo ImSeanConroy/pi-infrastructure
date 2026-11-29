@@ -1,0 +1,15 @@
+---
+- name: Configure Raspberry Pis
+  ansible.builtin.import_playbook: base.yml
+
+- name: Update Raspberry Pis
+  ansible.builtin.import_playbook: updates.yml
+
+- name: Configure Raspberry Pi security
+  ansible.builtin.import_playbook: security.yml
+
+- name: Configure Docker
+  ansible.builtin.import_playbook: docker.yml
+
+- name: Configure Monitoring
+  ansible.builtin.import_playbook: monitoring.yml

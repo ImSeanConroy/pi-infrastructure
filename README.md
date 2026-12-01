@@ -30,9 +30,9 @@ Pi-Infrastructure/
 │   ├── group_vars/
 │   │   └── all.yml
 │   └── host_vars/
-│       ├── pi-octoprint.yml
-│       ├── pi-general-01.yml
-│       └── pi-general-02.yml
+│       ├── rpi-01.yml
+│       ├── rpi-02.yml
+│       └── rpi-03.yml
 ├── playbooks/
 │   ├── base.yml
 │   ├── bootstrap.yml
@@ -113,7 +113,7 @@ Sensitive information, such as individual Raspberry Pi sudo passwords, should be
 
 Encrypt host variable files containing sensitive information:
 ```bash
-ansible-vault encrypt inventory/host_vars/pi-general-02.yml
+ansible-vault encrypt inventory/host_vars/rpi-02.yml
 ```
 Repeat for other devices as required.
 
@@ -121,7 +121,7 @@ Update the `.vault-password` file with your Ansible Vault password.
 
 To edit an encrypted file:
 ```bash
-ansible-vault edit inventory/host_vars/pi-general-02.yml
+ansible-vault edit inventory/host_vars/rpi-02.yml --vault-password-file .vault-password
 ```
 
 When running playbooks that require encrypted variables, provide the Vault password:
@@ -223,7 +223,7 @@ ansible-inventory --list
 
 Display variables for a specific device:
 ```bash
-ansible-inventory --host pi-general-02
+ansible-inventory --host rpi-02
 ```
 
 List available hosts and groups:

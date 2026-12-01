@@ -9,12 +9,21 @@
       ansible.builtin.apt:
         name: prometheus-node-exporter
         state: present
+      when: enable_monitoring | bool
 
     - name: Enable and start Node Exporter
       ansible.builtin.service:
         name: prometheus-node-exporter
         enabled: true
         state: started
+      when: enable_monitoring | bool
+
+    - name: Stop and disable Node Exporter
+      ansible.builtin.service:
+        name: prometheus-node-exporter
+        enabled: false
+        state: stopped
+      when: not (enable_monitoring | bool)
 
 - name: Configure Prometheus server
   hosts: monitoring
@@ -26,6 +35,16 @@
       ansible.builtin.apt:
         name: prometheus
         state: present
+      when: enable_monitoring | bool
+
+    - name: Configure Prometheus retention period
+      ansible.builtin.lineinfile:
+        path: /etc/default/prometheus
+        regexp: '^ARGS='
+        line: 'ARGS="--storage.tsdb.retention.time=30d --storage.tsdb.retention.size=2GB"'
+        create: true
+      notify: Restart Prometheus
+      when: enable_monitoring | bool
 
     - name: Configure Prometheus scrape targets
       ansible.builtin.copy:
@@ -50,12 +69,21 @@
                     - "{{ hostvars[pi].ansible_host }}:9100"
           {% endfor %}
       notify: Restart Prometheus
+      when: enable_monitoring | bool
 
     - name: Enable and start Prometheus
       ansible.builtin.service:
         name: prometheus
         enabled: true
         state: started
+      when: enable_monitoring | bool
+
+    - name: Stop and disable Prometheus
+      ansible.builtin.service:
+        name: prometheus
+        enabled: false
+        state: stopped
+      when: not (enable_monitoring | bool)
 
   handlers:
     - name: Restart Prometheus

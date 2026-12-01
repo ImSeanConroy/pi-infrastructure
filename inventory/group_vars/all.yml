@@ -16,6 +16,12 @@ common_packages:
 enable_ufw: true
 ssh_port: 22
 
+# Monitoring configuration
+enable_monitoring: true
+
+# Docker configuration
+enable_docker: false
+
 # Common firewall ports
 ufw_allowed_ports:
   - 22

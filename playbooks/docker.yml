@@ -1,8 +1,7 @@
 ---
-- name: Install Docker
-  hosts: docker_hosts
+- name: Configure Docker
+  hosts: docker
   become: true
-
   tasks:
     - name: Install Docker packages
       ansible.builtin.apt:
@@ -11,9 +10,18 @@
           - docker-compose
         state: present
         update_cache: true
+      when: enable_docker | bool
 
-    - name: Enable Docker service
+    - name: Enable and start Docker
       ansible.builtin.service:
         name: docker
         state: started
         enabled: true
+      when: enable_docker | bool
+
+    - name: Stop and disable Docker
+      ansible.builtin.service:
+        name: docker
+        state: stopped
+        enabled: false
+      when: not (enable_docker | bool)
